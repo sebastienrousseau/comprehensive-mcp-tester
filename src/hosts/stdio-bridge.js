@@ -31,7 +31,7 @@ export function createStdioBridge(command, args = [], opts = {}) {
     return new Promise((resolve, reject) => {
       if (msg.id !== undefined) {
         const timer = setTimeout(() => { pending.delete(msg.id); reject(new Error('stdio timeout')); }, timeoutMs);
-        pending.set(msg.id, (ans) => { clearTimeout(timer); resolve(ans); });
+        pending.set(msg.id, (reply) => { clearTimeout(timer); resolve(reply); });
       }
       child.stdin.write(JSON.stringify(msg) + '\n');
       if (msg.id === undefined) resolve(null);
