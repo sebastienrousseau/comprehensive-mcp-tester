@@ -152,3 +152,37 @@ function exportAuditLog() {
   }
   return JSON.stringify({ exportedAt: new Date().toISOString(), serverUrl: state.serverUrl, log: log, exchanges: ex }, null, 2);
 }
+
+/* ── Enterprise-managed authorization (ID-JAG) & experimental DPoP (#117) ── */
+function createDpopProof(htm, htu) {
+  var hdr = btoa(JSON.stringify({ typ: 'dpop+jwt', alg: 'ES256', note: 'experimental-not-final' }));
+  var pay = btoa(JSON.stringify({ jti: makeUuidV4(), htm: htm || 'POST', htu: htu || '', iat: Math.floor(Date.now() / 1000) }));
+  return hdr + '.' + pay + '.experimental';
+}
+
+function exchangeIdJagToken(idpToken, idpEndpoint, asTokenEndpoint, resource) {
+  auth.trace.push({ step: 'id_jag_exchange', endpoint: idpEndpoint, experimentalDpop: true });
+  return proxyFetch(idpEndpoint, {
+    method: 'POST', purpose: 'oauth',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token=' + encodeURIComponent(idpToken)
+  }).then(function(r1) {
+    var d1 = JSON.parse(r1.bodyText || '{}');
+    auth.trace.push({ step: 'id_jag_assertion', ok: r1.ok, status: r1.status });
+    var dpop = createDpopProof('POST', asTokenEndpoint);
+    return proxyFetch(asTokenEndpoint, {
+      method: 'POST', purpose: 'oauth',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'DPoP': dpop },
+      body: 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=' + encodeURIComponent(d1.access_token || '') + '&resource=' + encodeURIComponent(resource || '')
+    });
+  }).then(function(r2) {
+    var d2 = JSON.parse(r2.bodyText || '{}');
+    auth.trace.push({ step: 'as_token', ok: r2.ok, status: r2.status });
+    if (d2.access_token) {
+      auth.mode = 'oauth';
+      auth.boundTo = canonicalResource(resource || state.serverUrl);
+      auth.token = { access_token: d2.access_token, token_type: d2.token_type || 'DPoP' };
+    }
+    return auth.token;
+  });
+}

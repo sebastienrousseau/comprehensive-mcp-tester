@@ -6,7 +6,9 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
+import http from 'node:http';
 import { createServer } from '../src/hosts/node-server.js';
+import { createGuardedFetch } from '../src/hosts/guarded-fetch.js';
 import { startMockServer } from './fixtures/mock-mcp-server.mjs';
 import { proxyMcp } from '../src/core/proxy.js';
 
@@ -42,6 +44,26 @@ test('AC-OPS-OBS-01: One log line per call', async () => {
   }
 });
 
+test('AC-ENT-PROXY-01: Through a proxy', async () => {
+  const seen = [];
+  const proxy = http.createServer((req, res) => {
+    seen.push(req.url);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ proxied: true }));
+  });
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  const proxyUrl = `http://127.0.0.1:${proxy.address().port}`;
+  try {
+    const gf = createGuardedFetch({ allow: ['127.0.0.1'], proxy: proxyUrl, noProxy: '' });
+    const r = await gf('http://127.0.0.1:9999/mcp', { method: 'POST', body: '{}' });
+    assert.equal(r.status, 200);
+    assert.equal(JSON.parse(await r.text()).proxied, true);
+    assert.equal(seen[0], 'http://127.0.0.1:9999/mcp');
+  } finally {
+    await new Promise((r) => proxy.close(r));
+  }
+});
+
 test('AC-OPS-OBS-02: Health endpoint', async () => {
   const srv = createServer({ allowedOrigins: 'https://example.com', allowedHosts: '' });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -55,6 +77,26 @@ test('AC-OPS-OBS-02: Health endpoint', async () => {
     assert.equal(body.policy.split('\n')[0].trim(), 'Allowed targets: https://example.com');
   } finally {
     await new Promise((r) => srv.close(r));
+  }
+});
+
+test('AC-ENT-PROXY-01: Through a proxy', async () => {
+  const seen = [];
+  const proxy = http.createServer((req, res) => {
+    seen.push(req.url);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ proxied: true }));
+  });
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  const proxyUrl = `http://127.0.0.1:${proxy.address().port}`;
+  try {
+    const gf = createGuardedFetch({ allow: ['127.0.0.1'], proxy: proxyUrl, noProxy: '' });
+    const r = await gf('http://127.0.0.1:9999/mcp', { method: 'POST', body: '{}' });
+    assert.equal(r.status, 200);
+    assert.equal(JSON.parse(await r.text()).proxied, true);
+    assert.equal(seen[0], 'http://127.0.0.1:9999/mcp');
+  } finally {
+    await new Promise((r) => proxy.close(r));
   }
 });
 
@@ -112,6 +154,26 @@ test('AC-OPS-HOUSE-01: Gzip when accepted', async () => {
   }
 });
 
+test('AC-ENT-PROXY-01: Through a proxy', async () => {
+  const seen = [];
+  const proxy = http.createServer((req, res) => {
+    seen.push(req.url);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ proxied: true }));
+  });
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  const proxyUrl = `http://127.0.0.1:${proxy.address().port}`;
+  try {
+    const gf = createGuardedFetch({ allow: ['127.0.0.1'], proxy: proxyUrl, noProxy: '' });
+    const r = await gf('http://127.0.0.1:9999/mcp', { method: 'POST', body: '{}' });
+    assert.equal(r.status, 200);
+    assert.equal(JSON.parse(await r.text()).proxied, true);
+    assert.equal(seen[0], 'http://127.0.0.1:9999/mcp');
+  } finally {
+    await new Promise((r) => proxy.close(r));
+  }
+});
+
 test('AC-OTEL-TRACE-02: Trace id in the host log', async () => {
   const lines = [];
   const srv = createServer({ allowedOrigins: '', allowedHosts: '', log: (l) => lines.push(l) });
@@ -134,5 +196,25 @@ test('AC-OTEL-TRACE-02: Trace id in the host log', async () => {
     assert.equal(parsed.traceId, traceId);
   } finally {
     await new Promise((r) => srv.close(r));
+  }
+});
+
+test('AC-ENT-PROXY-01: Through a proxy', async () => {
+  const seen = [];
+  const proxy = http.createServer((req, res) => {
+    seen.push(req.url);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ proxied: true }));
+  });
+  await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+  const proxyUrl = `http://127.0.0.1:${proxy.address().port}`;
+  try {
+    const gf = createGuardedFetch({ allow: ['127.0.0.1'], proxy: proxyUrl, noProxy: '' });
+    const r = await gf('http://127.0.0.1:9999/mcp', { method: 'POST', body: '{}' });
+    assert.equal(r.status, 200);
+    assert.equal(JSON.parse(await r.text()).proxied, true);
+    assert.equal(seen[0], 'http://127.0.0.1:9999/mcp');
+  } finally {
+    await new Promise((r) => proxy.close(r));
   }
 });

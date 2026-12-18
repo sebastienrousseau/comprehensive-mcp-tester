@@ -123,3 +123,19 @@ test('protocol.js covers rug-pull description hashing', () => {
   assert.equal(w.length, 1);
   assert.match(w[0], /t1/);
 });
+
+test('AC-ENT-AUTH-01: ID-JAG flow traced', async () => {
+  const calls = [];
+  const custom = loadClient((url, init) => {
+    const req = JSON.parse(init.body);
+    calls.push(req);
+    const body = req.url.includes('/idp')
+      ? JSON.stringify({ access_token: 'id_jag_assertion_1' })
+      : JSON.stringify({ access_token: 'ent_tok_live', token_type: 'DPoP' });
+    return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ status: 200, headers: {}, body, diag: { ok: true, totalMs: 5 } }) });
+  });
+  const tok = await custom.exchangeIdJagToken('idp_sub_1', 'https://idp.example/token', 'https://as.example/token', 'https://mcp.example/mcp');
+  assert.equal(tok.access_token, 'ent_tok_live');
+  assert.deepEqual([...custom.auth.trace.map((t) => t.step)], ['id_jag_exchange', 'id_jag_assertion', 'as_token']);
+  assert.ok(calls[1].headers.DPoP);
+});

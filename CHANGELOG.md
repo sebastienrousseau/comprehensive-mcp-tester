@@ -18,6 +18,9 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 - **Tool-description security & rug-pull detection**: `MCP-TRUST-001` rule (`src/core/compliance/rules/trust.js`) and per-server description hash comparison across connections ([#116](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/116)).
 - **Redacted session audit log**: `exportAuditLog()` exporting Log and exchanges with credentials and secret variables redacted ([#119](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/119)).
 - **Server Card & registry `server.json` validators**: `validateServerCard()` and `validateRegistryServer()` flagging missing required fields ([#121](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/121)).
+- **Corporate HTTP proxy & custom CA**: `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY` and `MCP_TESTER_CA_CERT` support in `src/hosts/guarded-fetch.js` ([#118](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/118)).
+- **Enterprise-managed authorization (ID-JAG) & experimental DPoP**: `exchangeIdJagToken()` and `createDpopProof()` traced in `auth.trace` ([#117](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/117)).
+- **Docker image**: Multi-stage non-root `Dockerfile` and `.dockerignore` for the Node host ([#24](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/24)).
 
 ## [0.0.11] - 2026-12-17
 

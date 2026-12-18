@@ -16,8 +16,8 @@ Milestone versions below are the fork's plan for when each item lands, one theme
 | ~~11~~ | ~~Protocol 2026-07-28 completeness~~ | **Shipped** | [#110](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/110) | ~~0.0.12~~ |
 | ~~12~~ | ~~Compliance checks in CI~~ | **Shipped** | [#115](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/115) | ~~0.0.12~~ |
 | ~~13~~ | ~~Trust checks for tool descriptions~~ | **Shipped** | [#116](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/116) | ~~0.0.12~~ |
-| 6 | Docker image for the local server | Planned | [#23](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/23) | 0.0.15 |
-| 14 | Enterprise: managed authorization, corporate proxy, audit log | Planned | - | 0.0.16 |
+| ~~6~~ | ~~Docker image for the local server~~ | **Shipped** | [#23](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/23) | ~~0.0.12~~ |
+| ~~14~~ | ~~Enterprise: managed authorization, corporate proxy, audit log~~ | **Shipped** | - | ~~0.0.12~~ |
 | 7 | Signed Mac and Windows builds | Planned | [#26](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/26) | 0.0.17 |
 | 8 | Agent playground | Planned | [#30](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/30) | 0.0.18 |
 
