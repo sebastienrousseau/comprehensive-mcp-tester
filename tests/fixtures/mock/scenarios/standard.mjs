@@ -147,9 +147,10 @@ export const STANDARD = [
     description: 'Modern server that sends notifications/tools/list_changed on subscriptions/listen',
     handler: (ctx) => {
       if (ctx.body.method === 'subscriptions/listen') {
-        return ctx.sse(200,
-          { jsonrpc: '2.0', method: 'notifications/tools/list_changed', params: { 'io.modelcontextprotocol/subscriptionId': 'sub-1' } },
-          { jsonrpc: '2.0', id: ctx.body.id, result: { resultType: 'completed', subscriptionId: 'sub-1' } });
+        ctx.res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        const ev1 = { jsonrpc: '2.0', method: 'notifications/tools/list_changed', params: { 'io.modelcontextprotocol/subscriptionId': 'sub-1' } };
+        const ev2 = { jsonrpc: '2.0', id: ctx.body.id, result: { resultType: 'completed', subscriptionId: 'sub-1' } };
+        return ctx.res.end('event: message\ndata: ' + JSON.stringify(ev1) + '\n\nevent: message\ndata: ' + JSON.stringify(ev2) + '\n\n');
       }
       return serveModern(ctx);
     } },
@@ -160,7 +161,9 @@ export const STANDARD = [
         const tok = ctx.body.params && ctx.body.params._meta && ctx.body.params._meta.progressToken;
         const taskRes = { jsonrpc: '2.0', id: ctx.body.id, result: { resultType: 'task', task: { taskId: 'task-1', status: 'working' } } };
         if (tok) {
-          return ctx.sse(200, { jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: tok, progress: 50, total: 100 } }, taskRes);
+          ctx.res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+          const prog = { jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: tok, progress: 50, total: 100 } };
+          return ctx.res.end('event: message\ndata: ' + JSON.stringify(prog) + '\n\nevent: message\ndata: ' + JSON.stringify(taskRes) + '\n\n');
         }
         return ctx.reply(200, taskRes);
       }
