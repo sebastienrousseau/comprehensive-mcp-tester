@@ -6,6 +6,15 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-18
+
+### Added
+
+- **Multi-round tool requests (MRTR)** (`src/ui/js/protocol.js`): handle `resultType: "input_required"`, collect `inputResponses`, and retry with mock scenario `/scenario/mrtr/mcp` ([#111](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/111)).
+- **`subscriptions/listen`** (`src/ui/js/protocol.js`): per-type opt-in, `io.modelcontextprotocol/subscriptionId` tracking, notifications panel, and automatic `tools/list_changed` refresh ([#112](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/112)).
+- **Tasks & progress**: `tasks/get` task viewer and `notifications/progress` tracking by `progressToken` ([#113](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/113)).
+- **Console, templates & completion**: `resources/templates/list`, `completion/complete`, and raw JSON-RPC request console ([#114](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/114)).
+
 ## [0.0.11] - 2026-12-17
 
 ### Added
@@ -207,7 +216,8 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 
 - First release: one codebase served as a Cloudflare Worker and a local Node server, with the MCP proxy core, the single-file UI, diagnostics and the health monitor.
 
-[Unreleased]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.11...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.12...HEAD
+[0.0.12]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/comprehensive-mcp-tester/compare/v0.0.8...v0.0.9

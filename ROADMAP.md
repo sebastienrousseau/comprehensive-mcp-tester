@@ -13,7 +13,7 @@ Milestone versions below are the fork's plan for when each item lands, one theme
 | ~~4~~ | ~~Spec compliance check~~ | **Shipped** | [#8](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/8) | 0.0.6 to 0.0.7 |
 | ~~10~~ | ~~Maintainable client~~ | **Shipped** | - | ~~0.0.8~~ |
 | ~~5~~ | ~~Log-driven hints, flow diagram, replay, cURL, variables, collections~~ | **Shipped** | [#19](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/19) | ~~0.0.9 to 0.0.11~~ |
-| 11 | Protocol 2026-07-28 completeness | Planned | [#110](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/110) | 0.0.12 |
+| ~~11~~ | ~~Protocol 2026-07-28 completeness~~ | **Shipped** | [#110](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/110) | ~~0.0.12~~ |
 | 12 | Compliance checks in CI | Planned | [#115](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/115) | 0.0.13 |
 | 13 | Trust checks for tool descriptions | Planned | [#116](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/116) | 0.0.14 |
 | 6 | Docker image for the local server | Planned | [#23](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/23) | 0.0.15 |

@@ -158,6 +158,7 @@ function parseResponseBody(res, requestId) {
 function logExtraSseMessages(others, method, status) {
   for (var i = 0; i < others.length; i++) {
     var msg = others[i];
+    handleSseNotification(msg);
     var label = (msg && msg.method) ? msg.method : method;
     addLog('sse', label, { body: msg }, status, null, null);
   }
@@ -259,6 +260,7 @@ function sendBody(body, source, signal, label) {
     .then(function(res) { return retryAfterRenewal(res, resolvedBody, method, gen); })
     .then(function(res) { return handleResponse(res, method, source, gen, resolvedBody.id, reqCtx); })
     .then(function(r) {
+      captureProtocolOutcome(resolvedBody, r);
       var canReinit = state.era === 'legacy' && state.connected && r.status === 404 &&
         method !== 'initialize' && method !== 'notifications/initialized' && !state.reinitializing;
       if (canReinit && !isStale(gen)) return reinitAndRetry(resolvedBody, source, signal, gen, label);

@@ -6,6 +6,7 @@
   "vars.js",
   "collections.js",
   "runner.js",
+  "protocol.js",
   "sse.js",
   "transport.js",
   "auth-core.js",
