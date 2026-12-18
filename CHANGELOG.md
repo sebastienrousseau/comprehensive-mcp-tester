@@ -22,6 +22,7 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 - **Enterprise-managed authorization (ID-JAG) & experimental DPoP**: `exchangeIdJagToken()` and `createDpopProof()` traced in `auth.trace` ([#117](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/117)).
 - **Docker image**: Multi-stage non-root `Dockerfile` and `.dockerignore` for the Node host ([#24](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/24)).
 - **Docker GHCR workflow**: Multi-arch (`linux/amd64`, `linux/arm64`) release-tag workflow with smoke gate, vulnerability gate, SBOM, and SLSA provenance attestations ([#25](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/25)).
+- **Agent playground & evaluation**: `/llm` loopback-guarded route (`src/core/llm.js`), Ollama/LM Studio detection, tool-calling loop with read-only/destructive approval gates, and repeat/A-B eval (`src/ui/js/agent.js`, [#30](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/30), [#31](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/31), [#32](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/32), [#33](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/33), [#34](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/34)).
 
 ## [0.0.11] - 2026-12-17
 

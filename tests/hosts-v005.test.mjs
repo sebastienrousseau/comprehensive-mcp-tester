@@ -64,6 +64,26 @@ test('AC-ENT-PROXY-01: Through a proxy', async () => {
   }
 });
 
+test('AC-AGENT-LLM-05: LLM route is loopback-only by default', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'http://10.0.0.5:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
 test('AC-OPS-OBS-02: Health endpoint', async () => {
   const srv = createServer({ allowedOrigins: 'https://example.com', allowedHosts: '' });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -98,6 +118,26 @@ test('AC-ENT-PROXY-01: Through a proxy', async () => {
   } finally {
     await new Promise((r) => proxy.close(r));
   }
+});
+
+test('AC-AGENT-LLM-05: LLM route is loopback-only by default', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'http://10.0.0.5:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
 });
 
 test('AC-OPS-OBS-03: Graceful shutdown', async () => {
@@ -174,6 +214,26 @@ test('AC-ENT-PROXY-01: Through a proxy', async () => {
   }
 });
 
+test('AC-AGENT-LLM-05: LLM route is loopback-only by default', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'http://10.0.0.5:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
 test('AC-OTEL-TRACE-02: Trace id in the host log', async () => {
   const lines = [];
   const srv = createServer({ allowedOrigins: '', allowedHosts: '', log: (l) => lines.push(l) });
@@ -217,4 +277,24 @@ test('AC-ENT-PROXY-01: Through a proxy', async () => {
   } finally {
     await new Promise((r) => proxy.close(r));
   }
+});
+
+test('AC-AGENT-LLM-05: LLM route is loopback-only by default', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'http://10.0.0.5:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
+  const srv = createServer({ allowedOrigins: '', allowedHosts: '' });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
+    assert.equal(r.status, 403);
+  } finally { await new Promise((r) => srv.close(r)); }
 });
