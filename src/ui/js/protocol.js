@@ -91,3 +91,64 @@ function renderConsoleTab() {
   html += '<button class="btn btn-ghost btn-sm" data-action="listenToolsChanged">Listen tools/list_changed</button></div></div>';
   return html;
 }
+
+/* ── Tool-description rug-pull detection (#116) ── */
+var TOOL_HASH_KEY = 'mcp_tester_tool_hashes_v1';
+
+function fnv1aHash(str) {
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+  }
+  return h.toString(16);
+}
+
+function readToolHashStore() {
+  try { return JSON.parse(localStorage.getItem(TOOL_HASH_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+function saveToolHashStore(store) {
+  try { localStorage.setItem(TOOL_HASH_KEY, JSON.stringify(store)); } catch (e) {}
+}
+
+function hashToolItem(t, prev, next, warnings) {
+  if (!t || !t.name) return;
+  var hash = fnv1aHash(String(t.description || ''));
+  if (prev[t.name] && prev[t.name] !== hash) warnings.push('Tool description changed since last connection: ' + t.name);
+  next[t.name] = hash;
+}
+
+function checkToolDescriptionHashes(serverUrl, tools) {
+  if (!serverUrl || !Array.isArray(tools) || !tools.length) return [];
+  var store = readToolHashStore(), prev = store[serverUrl] || {}, next = {}, warnings = [];
+  for (var i = 0; i < tools.length; i++) hashToolItem(tools[i], prev, next, warnings);
+  store[serverUrl] = next;
+  saveToolHashStore(store);
+  state.rugPullWarnings = warnings;
+  if (warnings.length) showToast(warnings[0], 'err');
+  return warnings;
+}
+
+/* ── Exportable redacted session audit log (#119) ── */
+function exportAuditLog() {
+  var log = [], ex = [];
+  for (var i = 0; i < (state.log || []).length; i++) {
+    var e = state.log[i];
+    log.push({
+      seq: e.seq, dir: e.dir, method: e.method, httpStatus: e.httpStatus,
+      reqHeaders: e.reqHeaders ? logSafeHeaders(redactSecretVarDeep(e.reqHeaders)) : null,
+      headers: e.headers ? logSafeHeaders(redactSecretVarDeep(e.headers)) : null,
+      body: redact(redactSecretVarDeep(e.body))
+    });
+  }
+  for (var j = 0; j < (state.exchanges || []).length; j++) {
+    var x = state.exchanges[j];
+    ex.push({
+      seq: x.seq, timing: x.timing,
+      request: { method: x.request.method, url: x.request.url, headers: logSafeHeaders(redactSecretVarDeep(x.request.headers || {})), body: redact(redactSecretVarDeep(x.request.body)) },
+      response: { status: x.response.status, headers: logSafeHeaders(redactSecretVarDeep(x.response.headers || {})), messages: redact(redactSecretVarDeep(x.response.messages)) }
+    });
+  }
+  return JSON.stringify({ exportedAt: new Date().toISOString(), serverUrl: state.serverUrl, log: log, exchanges: ex }, null, 2);
+}

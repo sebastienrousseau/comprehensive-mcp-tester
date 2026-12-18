@@ -101,3 +101,12 @@ test('AC-PROTO-CONSOLE-01: Raw console', { skip }, async () => {
   });
   assert.equal(count, 1);
 });
+
+test('AC-TRUST-LINT-02: Changed description flagged', { skip }, async () => {
+  const warnings = await page.evaluate(() => {
+    window.checkToolDescriptionHashes('http://example.test/mcp', [{ name: 'echo', description: 'v1' }]);
+    return window.checkToolDescriptionHashes('http://example.test/mcp', [{ name: 'echo', description: 'v2 changed' }]);
+  });
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /echo/);
+});

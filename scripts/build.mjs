@@ -61,7 +61,7 @@ const CORE_FILES = [
   'src/core/compliance/rules/version.js', 'src/core/compliance/collect-auth.js', 'src/core/compliance/collect.js', 'src/core/compliance/rules/helpers.js',
   'src/core/compliance/rules/json-schema.js', 'src/core/compliance/rules/jsonrpc.js', 'src/core/compliance/rules/transport.js',
   'src/core/compliance/rules/lifecycle.js', 'src/core/compliance/rules/results.js', 'src/core/compliance/rules/tools.js',
-  'src/core/compliance/rules/resources.js', 'src/core/compliance/rules/auth.js', 'src/core/compliance/catalogue.js', 'src/core/compliance/engine.js',
+  'src/core/compliance/rules/resources.js', 'src/core/compliance/rules/auth.js', 'src/core/compliance/rules/trust.js', 'src/core/compliance/catalogue.js', 'src/core/compliance/engine.js',
   'src/core/compliance/report.js', 'src/core/compliance/run.js', 'src/core/routes.js',
 ];
 

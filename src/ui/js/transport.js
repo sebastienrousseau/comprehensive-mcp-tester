@@ -490,6 +490,7 @@ function fetchAll(gen) {
   if (caps.prompts) p.push(listAll('prompts/list', 'prompts', gen)); else state.prompts = [];
   return Promise.all(p.map(function(x) { return x.catch(function(){}); })).then(function() {
     if (isStale(gen)) return;
+    checkToolDescriptionHashes(state.serverUrl, state.tools);
     updateBadges(); renderTab();
   });
 }

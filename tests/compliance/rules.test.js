@@ -58,6 +58,7 @@ const FEATURE_VIOLATIONS = [
   ['MCP-TOOL-002', 'duplicate-tool-names', ['MCP-TOOL-002:warn']],
   ['MCP-TOOL-003', 'bad-input-schema', ['MCP-TOOL-001:fail', 'MCP-TOOL-003:fail']],   // its type is not "object" either
   ['MCP-TOOL-004', 'bad-mcp-header', ['MCP-TOOL-004:fail']],
+  ['MCP-TRUST-001', 'hidden-instruction', ['MCP-TRUST-001:warn']],
   ['MCP-TOOL-005', 'shuffled-tools', ['MCP-TOOL-005:warn']],
   ['MCP-RES-001', 'bad-resource', ['MCP-RES-001:fail']],
   ['MCP-PROMPT-001', 'bad-prompt', ['MCP-PROMPT-001:fail']],
@@ -264,4 +265,11 @@ test('AC-SPEC-AUTH-04: discovery follows the spec order and sends no credentials
   assert.equal(ctx.auth.prm.found, null);
   const r = runCompliance(COMPLIANCE_CATALOGUE, ctx).results.find((x) => x.id === 'MCP-AUTH-003');
   assert.match(r.message, /no protected resource metadata at: https:\/\/mcp\.example\/prm → HTTP 404/);
+});
+
+test('AC-TRUST-LINT-01: Hidden instruction flagged', async () => {
+  const { report } = await grade(scenario('hidden-instruction'));
+  const hit = report.results.find((r) => r.id === 'MCP-TRUST-001');
+  assert.equal(hit.status, 'warn');
+  assert.match(hit.message, /poisoned_tool/);
 });

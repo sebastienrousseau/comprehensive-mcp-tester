@@ -14,6 +14,9 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 - **`subscriptions/listen`** (`src/ui/js/protocol.js`): per-type opt-in, `io.modelcontextprotocol/subscriptionId` tracking, notifications panel, and automatic `tools/list_changed` refresh ([#112](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/112)).
 - **Tasks & progress**: `tasks/get` task viewer and `notifications/progress` tracking by `progressToken` ([#113](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/113)).
 - **Console, templates & completion**: `resources/templates/list`, `completion/complete`, and raw JSON-RPC request console ([#114](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/114)).
+- **Headless CI compliance gate**: `--baseline`, `--junit-out`, and `--spec-version` flags on `scripts/compliance.mjs`, plus `.github/actions/compliance/action.yml` ([#115](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/115)).
+- **Tool-description security & rug-pull detection**: `MCP-TRUST-001` rule (`src/core/compliance/rules/trust.js`) and per-server description hash comparison across connections ([#116](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/116)).
+- **Redacted session audit log**: `exportAuditLog()` exporting Log and exchanges with credentials and secret variables redacted ([#119](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/119)).
 
 ## [0.0.11] - 2026-12-17
 

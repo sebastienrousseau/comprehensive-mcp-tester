@@ -12,7 +12,7 @@ var state = {
   replayResults: {}, replayEditing: {}, includeSecretsOnce: false,
   vars: { activeEnv: 'default', environments: [{ name: 'default', vars: [] }], secrets: {} },
   collections: [], runner: null,
-  pendingInputRequest: null, notifications: [], tasks: {}, progress: {}, consoleLast: null,
+  pendingInputRequest: null, notifications: [], tasks: {}, progress: {}, consoleLast: null, rugPullWarnings: [],
   running: {},         // draft key → { controller, body, btn, label } while a call is in flight
   // Compliance tab: the last report ({ summary, report, markdown, target, at }) and the run in flight
   compliance: { running: false, controller: null, target: null, startedAt: null, result: null, error: null, showQuiet: false }

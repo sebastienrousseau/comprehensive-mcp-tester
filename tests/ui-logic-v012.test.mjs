@@ -24,9 +24,14 @@ function loadClient(fetchFn) {
     if (!elements.has(id)) elements.set(id, makeEl(id));
     return elements.get(id);
   };
+  const storage = new Map();
   const ctx = {
     document: { getElementById: getEl, querySelectorAll: () => [], createElement: () => makeEl(''), addEventListener() {}, execCommand() { return true; }, body: makeEl('body'), documentElement: makeEl('html') },
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => storage.set(k, String(v)),
+      removeItem: (k) => storage.delete(k),
+    },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     window: { innerWidth: 1200, innerHeight: 800, addEventListener() {}, opener: null },
     location: { pathname: '/', search: '', origin: 'http://127.0.0.1:8787', protocol: 'http:', hostname: '127.0.0.1' },
@@ -94,4 +99,27 @@ test('protocol.js covers notifications, listen, tasks/get, templates, completion
   c.state.activeTab = 'console';
   c.renderTab();
   assert.match(c.document.getElementById('tabContent').innerHTML, /Raw Request Console/);
+});
+
+test('AC-ENT-AUDIT-01: Export is redacted', () => {
+  c.setVariable('default', 'apiKey', 'sk_audit_secret_99', true);
+  c.state.log = [
+    { seq: 1, dir: 'req', method: 'tools/list', httpStatus: null, reqHeaders: { Authorization: 'Bearer tok_live_audit', 'X-API-Key': 'sk_audit_secret_99' }, headers: null, body: { access_token: 'tok_live_audit' } },
+    { seq: 2, dir: 'res', method: 'tools/list', httpStatus: 200, reqHeaders: null, headers: { 'Set-Cookie': 'sid=xyz' }, body: { result: { ok: true } } },
+  ];
+  c.state.exchanges = [
+    { seq: 1, timing: { totalMs: 10 }, request: { method: 'tools/list', url: c.state.serverUrl, headers: { Authorization: 'Bearer tok_live_audit' }, body: { token: 'sk_audit_secret_99' } }, response: { status: 200, headers: {}, messages: [{ refresh_token: 'ref_live_1' }] } },
+  ];
+  const raw = c.exportAuditLog();
+  assert.equal(raw.includes('tok_live_audit'), false);
+  assert.equal(raw.includes('sk_audit_secret_99'), false);
+  assert.equal(raw.includes('ref_live_1'), false);
+});
+
+test('protocol.js covers rug-pull description hashing', () => {
+  assert.deepEqual([...c.checkToolDescriptionHashes('', [])], []);
+  assert.deepEqual([...c.checkToolDescriptionHashes('http://x', [{ name: 't1', description: 'first' }, {}])], []);
+  const w = c.checkToolDescriptionHashes('http://x', [{ name: 't1', description: 'changed!' }]);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /t1/);
 });
