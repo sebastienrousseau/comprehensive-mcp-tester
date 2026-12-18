@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
 import http from 'node:http';
 import { createServer } from '../src/hosts/node-server.js';
+import { createStdioBridge } from '../src/hosts/stdio-bridge.js';
 import { createGuardedFetch } from '../src/hosts/guarded-fetch.js';
 import { startMockServer } from './fixtures/mock-mcp-server.mjs';
 import { proxyMcp } from '../src/core/proxy.js';
@@ -84,6 +85,23 @@ test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
   } finally { await new Promise((r) => srv.close(r)); }
 });
 
+test('AC-PROTO-STDIO-01: stdio round trip', async () => {
+  const script = [
+    "let b='';",
+    "process.stdin.on('data',d=>{b+=d;for(const l of b.split('\\n')){if(!l.trim())continue;const m=JSON.parse(l);",
+    "if(m.method==='initialize')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-11-25'}})+'\\n');",
+    "if(m.method==='tools/list')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'stdio_echo'}]}})+'\\n');",
+    "}b='';});",
+  ].join('');
+  const bridge = createStdioBridge(process.execPath, ['-e', script]);
+  try {
+    const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize' });
+    assert.equal(r1.result.protocolVersion, '2025-11-25');
+    const r2 = await bridge.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    assert.equal(r2.result.tools[0].name, 'stdio_echo');
+  } finally { bridge.close(); }
+});
+
 test('AC-OPS-OBS-02: Health endpoint', async () => {
   const srv = createServer({ allowedOrigins: 'https://example.com', allowedHosts: '' });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -138,6 +156,23 @@ test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
     const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
     assert.equal(r.status, 403);
   } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-PROTO-STDIO-01: stdio round trip', async () => {
+  const script = [
+    "let b='';",
+    "process.stdin.on('data',d=>{b+=d;for(const l of b.split('\\n')){if(!l.trim())continue;const m=JSON.parse(l);",
+    "if(m.method==='initialize')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-11-25'}})+'\\n');",
+    "if(m.method==='tools/list')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'stdio_echo'}]}})+'\\n');",
+    "}b='';});",
+  ].join('');
+  const bridge = createStdioBridge(process.execPath, ['-e', script]);
+  try {
+    const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize' });
+    assert.equal(r1.result.protocolVersion, '2025-11-25');
+    const r2 = await bridge.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    assert.equal(r2.result.tools[0].name, 'stdio_echo');
+  } finally { bridge.close(); }
 });
 
 test('AC-OPS-OBS-03: Graceful shutdown', async () => {
@@ -234,6 +269,23 @@ test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
   } finally { await new Promise((r) => srv.close(r)); }
 });
 
+test('AC-PROTO-STDIO-01: stdio round trip', async () => {
+  const script = [
+    "let b='';",
+    "process.stdin.on('data',d=>{b+=d;for(const l of b.split('\\n')){if(!l.trim())continue;const m=JSON.parse(l);",
+    "if(m.method==='initialize')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-11-25'}})+'\\n');",
+    "if(m.method==='tools/list')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'stdio_echo'}]}})+'\\n');",
+    "}b='';});",
+  ].join('');
+  const bridge = createStdioBridge(process.execPath, ['-e', script]);
+  try {
+    const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize' });
+    assert.equal(r1.result.protocolVersion, '2025-11-25');
+    const r2 = await bridge.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    assert.equal(r2.result.tools[0].name, 'stdio_echo');
+  } finally { bridge.close(); }
+});
+
 test('AC-OTEL-TRACE-02: Trace id in the host log', async () => {
   const lines = [];
   const srv = createServer({ allowedOrigins: '', allowedHosts: '', log: (l) => lines.push(l) });
@@ -297,4 +349,21 @@ test('AC-AGENT-LLM-06: LLM route has the proxy\'s protections', async () => {
     const r = await fetch(base + '/llm', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ url: 'http://127.0.0.1:11434/api/tags' }) });
     assert.equal(r.status, 403);
   } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('AC-PROTO-STDIO-01: stdio round trip', async () => {
+  const script = [
+    "let b='';",
+    "process.stdin.on('data',d=>{b+=d;for(const l of b.split('\\n')){if(!l.trim())continue;const m=JSON.parse(l);",
+    "if(m.method==='initialize')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2025-11-25'}})+'\\n');",
+    "if(m.method==='tools/list')process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'stdio_echo'}]}})+'\\n');",
+    "}b='';});",
+  ].join('');
+  const bridge = createStdioBridge(process.execPath, ['-e', script]);
+  try {
+    const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize' });
+    assert.equal(r1.result.protocolVersion, '2025-11-25');
+    const r2 = await bridge.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    assert.equal(r2.result.tools[0].name, 'stdio_echo');
+  } finally { bridge.close(); }
 });
