@@ -17,6 +17,7 @@ Releases start at 0.0.1 and each one increments the version by exactly 0.0.1 ([p
 - **Headless CI compliance gate**: `--baseline`, `--junit-out`, and `--spec-version` flags on `scripts/compliance.mjs`, plus `.github/actions/compliance/action.yml` ([#115](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/115)).
 - **Tool-description security & rug-pull detection**: `MCP-TRUST-001` rule (`src/core/compliance/rules/trust.js`) and per-server description hash comparison across connections ([#116](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/116)).
 - **Redacted session audit log**: `exportAuditLog()` exporting Log and exchanges with credentials and secret variables redacted ([#119](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/119)).
+- **Server Card & registry `server.json` validators**: `validateServerCard()` and `validateRegistryServer()` flagging missing required fields ([#121](https://github.com/sebastienrousseau/comprehensive-mcp-tester/issues/121)).
 
 ## [0.0.11] - 2026-12-17
 

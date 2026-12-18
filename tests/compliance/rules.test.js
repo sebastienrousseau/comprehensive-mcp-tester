@@ -13,6 +13,7 @@ import { startMock } from '../fixtures/mock-mcp-server.mjs';
 import { collectCompliance, parseEventStream } from '../../src/core/compliance/collect.js';
 import { runCompliance } from '../../src/core/compliance/engine.js';
 import { COMPLIANCE_CATALOGUE } from '../../src/core/compliance/catalogue.js';
+import { validateServerCard, validateRegistryServer } from '../../src/core/compliance/rules/trust.js';
 import { schemaProblems } from '../../src/core/compliance/rules/json-schema.js';
 import { cliEnv } from '../../scripts/compliance.mjs';
 import { complianceSend } from '../../src/core/compliance/run.js';
@@ -272,4 +273,13 @@ test('AC-TRUST-LINT-01: Hidden instruction flagged', async () => {
   const hit = report.results.find((r) => r.id === 'MCP-TRUST-001');
   assert.equal(hit.status, 'warn');
   assert.match(hit.message, /poisoned_tool/);
+});
+
+test('AC-DISC-CARDS-01: Broken card flagged', () => {
+  const cardErrs = validateServerCard({ serverInfo: { name: 'x' } });
+  assert.match(cardErrs[0], /transport/);
+  const regErrs = validateRegistryServer({ name: 'x' });
+  assert.match(regErrs[0], /version/);
+  assert.deepEqual(validateServerCard({ serverInfo: { name: 'x' }, transport: { type: 'streamable-http' } }), []);
+  assert.deepEqual(validateRegistryServer({ name: 'x', version: '1.0.0' }), []);
 });

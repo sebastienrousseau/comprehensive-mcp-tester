@@ -22,6 +22,25 @@ function scanDescriptions(items, kind) {
   return hits;
 }
 
+export function validateServerCard(card) {
+  if (!card || typeof card !== 'object' || Array.isArray(card)) return ['card must be an object'];
+  const missing = [];
+  for (const k of ['serverInfo', 'transport']) {
+    if (!card[k] || typeof card[k] !== 'object') missing.push('missing required field: ' + k);
+  }
+  if (card.serverInfo && typeof card.serverInfo.name !== 'string') missing.push('missing required field: serverInfo.name');
+  return missing;
+}
+
+export function validateRegistryServer(doc) {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['server.json must be an object'];
+  const missing = [];
+  for (const k of ['name', 'version']) {
+    if (typeof doc[k] !== 'string' || !doc[k]) missing.push('missing required field: ' + k);
+  }
+  return missing;
+}
+
 export const TRUST_RULES = [
   {
     id: 'MCP-TRUST-001', title: 'Descriptions contain no hidden instructions (OWASP MCP03)', category: 'trust', severity: 'warn',
